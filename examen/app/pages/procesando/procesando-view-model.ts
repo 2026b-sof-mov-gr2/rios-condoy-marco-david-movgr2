@@ -3,6 +3,8 @@ import { Color } from '@nativescript/core';
 import { onResourcesChanged, str } from '../../services/resources';
 import { applySystemBars, readThemeColors } from '../../services/theme';
 import { showToast } from '../../services/native';
+import { repo } from '../../data/repository';
+import { createClase, recomputeConflicts, type ClaseInput } from '../../domain/clase';
 
 interface Step {
   key: string;
@@ -15,10 +17,68 @@ const STEPS: Step[] = [
   { key: 'processing_step_3', done: false },
 ];
 
+// Datos simulados que "resultarían" del parser del PDF
+const PARSED_CLASSES: ClaseInput[] = [
+  {
+    nombre: 'Calidad de Software',
+    docente: 'Dr. García',
+    aula: 'A-301',
+    dia: 1,
+    inicioMin: 7 * 60,
+    finMin: 9 * 60,
+    reminder: false,
+  },
+  {
+    nombre: 'Aplicaciones Móviles',
+    docente: 'Ing. López',
+    aula: 'B-204',
+    dia: 1,
+    inicioMin: 9 * 60 + 15,
+    finMin: 11 * 60 + 15,
+    reminder: false,
+  },
+  {
+    nombre: 'Business Intelligence',
+    docente: 'Dra. Martínez',
+    aula: 'C-102',
+    dia: 2,
+    inicioMin: 14 * 60,
+    finMin: 16 * 60,
+    reminder: false,
+  },
+  {
+    nombre: 'Tecnologías de Seguridad',
+    docente: 'Dr. Rodríguez',
+    aula: 'A-301',
+    dia: 3,
+    inicioMin: 7 * 60,
+    finMin: 9 * 60,
+    reminder: false,
+  },
+  {
+    nombre: 'Construcción y Evolución de Software',
+    docente: 'Ing. Torres',
+    aula: 'B-204',
+    dia: 4,
+    inicioMin: 11 * 60 + 15,
+    finMin: 13 * 60 + 15,
+    reminder: false,
+  },
+  {
+    nombre: 'Calidad de Software (Lab)',
+    docente: 'Dr. García',
+    aula: 'Lab-1',
+    dia: 5,
+    inicioMin: 15 * 60,
+    finMin: 17 * 60,
+    reminder: false,
+  },
+];
+
 export class ProcesandoViewModel extends Observable {
   private unsubscribe: (() => void) | null = null;
   private currentStep = 0;
-  private timerId: number | null = null;
+  private timerId: ReturnType<typeof setTimeout> | null = null;
 
   constructor() {
     super();
@@ -106,8 +166,13 @@ export class ProcesandoViewModel extends Observable {
   }
 
   private finishProcessing(): void {
+    // Simular guardado de clases parseadas en el repositorio
+    const nuevasClases = PARSED_CLASSES.map(input => createClase(input));
+    recomputeConflicts(nuevasClases);
+    repo.replaceAllClases(nuevasClases);
+
     this.set('busy', false);
-    showToast('PDF procesado correctamente');
+    showToast(str('toast_imported'));
     setTimeout(() => {
       Frame.topmost()?.navigate({
         moduleName: 'pages/vista-previa/vista-previa-page',

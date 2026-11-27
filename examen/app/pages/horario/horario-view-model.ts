@@ -3,82 +3,10 @@ import { Color } from '@nativescript/core';
 import { onResourcesChanged, str, color } from '../../services/resources';
 import { applySystemBars, readThemeColors } from '../../services/theme';
 import { showToast, showAlert, showSingleChoice } from '../../services/native';
-
-export interface ClassItem {
-  id: string;
-  nombre: string;
-  docente: string;
-  aula: string;
-  dia: number; // 1-6 (Lun-Sáb)
-  inicioMin: number;
-  finMin: number;
-  hasConflict: boolean;
-}
+import { repo } from '../../data/repository';
+import { recomputeConflicts, formatRange, type Clase } from '../../domain/clase';
 
 const DIAS = ['day_1', 'day_2', 'day_3', 'day_4', 'day_5', 'day_6'] as const;
-
-const SAMPLE_CLASSES: ClassItem[] = [
-  {
-    id: '1',
-    nombre: 'Calidad de Software',
-    docente: 'Dr. García',
-    aula: 'A-301',
-    dia: 1,
-    inicioMin: 7 * 60,
-    finMin: 9 * 60,
-    hasConflict: false,
-  },
-  {
-    id: '2',
-    nombre: 'Aplicaciones Móviles',
-    docente: 'Ing. López',
-    aula: 'B-204',
-    dia: 1,
-    inicioMin: 9 * 60 + 15,
-    finMin: 11 * 60 + 15,
-    hasConflict: false,
-  },
-  {
-    id: '3',
-    nombre: 'Business Intelligence',
-    docente: 'Dra. Martínez',
-    aula: 'C-102',
-    dia: 2,
-    inicioMin: 14 * 60,
-    finMin: 16 * 60,
-    hasConflict: true,
-  },
-  {
-    id: '4',
-    nombre: 'Tecnologías de Seguridad',
-    docente: 'Dr. Rodríguez',
-    aula: 'A-301',
-    dia: 3,
-    inicioMin: 7 * 60,
-    finMin: 9 * 60,
-    hasConflict: false,
-  },
-  {
-    id: '5',
-    nombre: 'Construcción y Evolución de Software',
-    docente: 'Ing. Torres',
-    aula: 'B-204',
-    dia: 4,
-    inicioMin: 11 * 60 + 15,
-    finMin: 13 * 60 + 15,
-    hasConflict: false,
-  },
-  {
-    id: '6',
-    nombre: 'Calidad de Software (Lab)',
-    docente: 'Dr. García',
-    aula: 'Lab-1',
-    dia: 5,
-    inicioMin: 15 * 60,
-    finMin: 17 * 60,
-    hasConflict: false,
-  },
-];
 
 export class HorarioViewModel extends Observable {
   private unsubscribe: (() => void) | null = null;
@@ -193,7 +121,11 @@ export class HorarioViewModel extends Observable {
       container.removeChild(container.getChildAt(0));
     }
 
-    const dayClasses = SAMPLE_CLASSES
+    // Leer del repositorio y recalcular conflictos
+    const allClasses = repo.getClases();
+    recomputeConflicts(allClasses);
+
+    const dayClasses = allClasses
       .filter(c => c.dia === this.selectedDay)
       .sort((a, b) => a.inicioMin - b.inicioMin);
 
@@ -213,7 +145,7 @@ export class HorarioViewModel extends Observable {
 
       // Hora a la izquierda
       const timeLabel = new Label();
-      timeLabel.text = this.formatTimeRange(cls.inicioMin, cls.finMin);
+      timeLabel.text = formatRange(cls.inicioMin, cls.finMin);
       timeLabel.className = 'body-strong';
       timeLabel.color = new Color(cls.hasConflict ? colors.primario : colors.texto);
       timeLabel.width = 90;
@@ -252,14 +184,6 @@ export class HorarioViewModel extends Observable {
 
       container.addChild(card);
     });
-  }
-
-  private formatTimeRange(inicio: number, fin: number): string {
-    const hi = Math.floor(inicio / 60).toString().padStart(2, '0');
-    const mi = (inicio % 60).toString().padStart(2, '0');
-    const hf = Math.floor(fin / 60).toString().padStart(2, '0');
-    const mf = (fin % 60).toString().padStart(2, '0');
-    return `${hi}:${mi}–${hf}:${mf}`;
   }
 
   onImportPdfTap(): void {

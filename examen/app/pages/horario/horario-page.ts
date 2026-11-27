@@ -1,7 +1,16 @@
 import type { NavigatedData, Page } from '@nativescript/core';
+import { Frame } from '@nativescript/core';
 import { HorarioViewModel } from './horario-view-model';
+import { repo } from '../../data/repository';
 
 let viewModel: HorarioViewModel | null = null;
+
+function saveNavState(mode: 'empty' | 'weekly'): void {
+  repo.setNavState({
+    screen: 'pages/horario/horario-page',
+    context: { mode },
+  });
+}
 
 export function onNavigatingTo(args: NavigatedData): void {
   const page = args.object as Page;
@@ -11,6 +20,8 @@ export function onNavigatingTo(args: NavigatedData): void {
   viewModel?.dispose();
   viewModel = new HorarioViewModel(weekly ? 'weekly' : 'empty');
   page.bindingContext = viewModel;
+
+  saveNavState(weekly ? 'weekly' : 'empty');
 }
 
 export function onUnloaded(): void {

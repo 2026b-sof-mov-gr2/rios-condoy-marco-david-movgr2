@@ -2,82 +2,20 @@ import { Observable, Frame, Application, TextField } from '@nativescript/core';
 import { onResourcesChanged, str } from '../../services/resources';
 import { applySystemBars, readThemeColors } from '../../services/theme';
 import { showToast, showAlert, showTimePicker, showSingleChoice } from '../../services/native';
-
-export interface ClassItem {
-  id: string;
-  nombre: string;
-  docente: string;
-  aula: string;
-  dia: number;
-  inicioMin: number;
-  finMin: number;
-  hasConflict: boolean;
-}
+import { repo } from '../../data/repository';
+import { validateClase, createClase, recomputeConflicts, formatTime, formatRange, type Clase, type ClaseInput } from '../../domain/clase';
 
 const DIAS_KEYS = ['day_1', 'day_2', 'day_3', 'day_4', 'day_5', 'day_6'] as const;
 const DIAS_LABELS = ['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb'];
 
-const SAMPLE_CLASSES: ClassItem[] = [
-  {
-    id: '1',
-    nombre: 'Calidad de Software',
-    docente: 'Dr. García',
-    aula: 'A-301',
-    dia: 1,
-    inicioMin: 7 * 60,
-    finMin: 9 * 60,
-    hasConflict: false,
-  },
-  {
-    id: '2',
-    nombre: 'Aplicaciones Móviles',
-    docente: 'Ing. López',
-    aula: 'B-204',
-    dia: 1,
-    inicioMin: 9 * 60 + 15,
-    finMin: 11 * 60 + 15,
-    hasConflict: false,
-  },
-  {
-    id: '3',
-    nombre: 'Business Intelligence',
-    docente: 'Dra. Martínez',
-    aula: 'C-102',
-    dia: 2,
-    inicioMin: 14 * 60,
-    finMin: 16 * 60,
-    hasConflict: true,
-  },
-  {
-    id: '4',
-    nombre: 'Tecnologías de Seguridad',
-    docente: 'Dr. Rodríguez',
-    aula: 'A-301',
-    dia: 3,
-    inicioMin: 7 * 60,
-    finMin: 9 * 60,
-    hasConflict: false,
-  },
-];
-
-function checkConflict(newClass: ClassItem, excludeId?: string): ClassItem | null {
-  return SAMPLE_CLASSES.find(c =>
-    c.id !== excludeId &&
-    c.dia === newClass.dia &&
-    !(
-      newClass.finMin <= c.inicioMin ||
-      newClass.inicioMin >= c.finMin
-    )
-  ) ?? null;
-}
-
 export class ClaseFormViewModel extends Observable {
   private unsubscribe: (() => void) | null = null;
   private mode: 'create' | 'edit';
-  private editingClass: ClassItem | null = null;
+  private editingClass: Clase | null = null;
   private pageRef: any = null;
+  private draftSaveTimer: ReturnType<typeof setTimeout> | null = null;
 
-  constructor(mode: 'create' | 'edit', existingClass?: ClassItem) {
+  constructor(mode: 'create' | 'edit', existingClass?: Clase) {
     super();
     this.mode = mode;
     this.editingClass = existingClass ?? null;
@@ -87,22 +25,34 @@ export class ClaseFormViewModel extends Observable {
   }
 
   private initializeDefaults(): void {
-    if (this.mode === 'edit' && this.editingClass) {
+    // Intentar restaurar borrador si es modo crear
+    if (this.mode === 'create') {
+      const draft = repo.getDraft();
+      if (draft) {
+        this.set('name', draft.nombre ?? '');
+        this.set('teacher', draft.docente ?? '');
+        this.set('room', draft.aula ?? '');
+        this.set('dia', draft.dia ?? 1);
+        this.set('inicioMin', draft.inicioMin ?? 7 * 60);
+        this.set('finMin', draft.finMin ?? 9 * 60);
+        this.set('reminder', draft.reminder ?? false);
+      } else {
+        this.set('name', '');
+        this.set('teacher', '');
+        this.set('room', '');
+        this.set('dia', 1);
+        this.set('inicioMin', 7 * 60);
+        this.set('finMin', 9 * 60);
+        this.set('reminder', false);
+      }
+    } else if (this.mode === 'edit' && this.editingClass) {
       this.set('name', this.editingClass.nombre);
       this.set('teacher', this.editingClass.docente);
       this.set('room', this.editingClass.aula);
       this.set('dia', this.editingClass.dia);
       this.set('inicioMin', this.editingClass.inicioMin);
       this.set('finMin', this.editingClass.finMin);
-      this.set('reminder', false);
-    } else {
-      this.set('name', '');
-      this.set('teacher', '');
-      this.set('room', '');
-      this.set('dia', 1);
-      this.set('inicioMin', 7 * 60);
-      this.set('finMin', 9 * 60);
-      this.set('reminder', false);
+      this.set('reminder', this.editingClass.reminder ?? false);
     }
     this.validateAll();
   }
@@ -144,22 +94,17 @@ export class ClaseFormViewModel extends Observable {
     this.set('btnDelete', str('btn_delete'));
 
     this.set('dayText', str(DIAS_KEYS[this.get('dia') - 1]));
-    this.set('startText', this.formatTime(this.get('inicioMin')));
-    this.set('endText', this.formatTime(this.get('finMin')));
+    this.set('startText', formatTime(this.get('inicioMin')));
+    this.set('endText', formatTime(this.get('finMin')));
 
     this.updateConflictBanner();
 
     applySystemBars(colors.fondo);
   }
 
-  private formatTime(minutes: number): string {
-    const h = Math.floor(minutes / 60).toString().padStart(2, '0');
-    const m = (minutes % 60).toString().padStart(2, '0');
-    return `${h}:${m}`;
-  }
-
   private updateConflictBanner(): void {
-    const testClass: ClassItem = {
+    const allClasses = repo.getClases();
+    const testClass: Clase = {
       id: this.editingClass?.id ?? 'new',
       nombre: this.get('name'),
       docente: this.get('teacher'),
@@ -168,18 +113,20 @@ export class ClaseFormViewModel extends Observable {
       inicioMin: this.get('inicioMin'),
       finMin: this.get('finMin'),
       hasConflict: false,
+      reminder: this.get('reminder'),
     };
 
-    const conflict = checkConflict(testClass, this.editingClass?.id);
+    const conflict = allClasses.find(c =>
+      c.id !== testClass.id &&
+      c.dia === testClass.dia &&
+      !(testClass.finMin <= c.inicioMin || testClass.inicioMin >= c.finMin)
+    );
+
     this.set('hasConflict', !!conflict);
 
     if (conflict) {
-      this.set('conflictText', str('conflict_banner', conflict.nombre, this.formatTimeRange(conflict.inicioMin, conflict.finMin)));
+      this.set('conflictText', str('conflict_banner', conflict.nombre, formatRange(conflict.inicioMin, conflict.finMin)));
     }
-  }
-
-  private formatTimeRange(inicio: number, fin: number): string {
-    return `${this.formatTime(inicio)}–${this.formatTime(fin)}`;
   }
 
   validateAll(): void {
@@ -206,6 +153,39 @@ export class ClaseFormViewModel extends Observable {
 
     this.set('endError', finMin <= inicioMin);
     this.set('endErrorText', str('error_time_range'));
+
+    // Guardar borrador en cada validación (debounced)
+    this.scheduleDraftSave();
+  }
+
+  private scheduleDraftSave(): void {
+    if (this.draftSaveTimer) {
+      clearTimeout(this.draftSaveTimer);
+    }
+    this.draftSaveTimer = setTimeout(() => this.saveDraft(), 500);
+  }
+
+  private saveDraft(): void {
+    if (this.mode === 'create') {
+      const draft: ClaseInput = {
+        nombre: this.get('name')?.trim() ?? '',
+        docente: this.get('teacher')?.trim() ?? '',
+        aula: this.get('room')?.trim() ?? '',
+        dia: this.get('dia'),
+        inicioMin: this.get('inicioMin'),
+        finMin: this.get('finMin'),
+        reminder: this.get('reminder'),
+      };
+      repo.setDraft(draft);
+    }
+  }
+
+  private clearDraft(): void {
+    if (this.draftSaveTimer) {
+      clearTimeout(this.draftSaveTimer);
+      this.draftSaveTimer = null;
+    }
+    repo.clearDraft();
   }
 
   onDayTap(): void {
@@ -230,10 +210,10 @@ export class ClaseFormViewModel extends Observable {
   onStartTap(): void {
     showTimePicker(this.get('inicioMin'), (minutes) => {
       this.set('inicioMin', minutes);
-      this.set('startText', this.formatTime(minutes));
+      this.set('startText', formatTime(minutes));
       if (this.get('finMin') <= minutes) {
         this.set('finMin', minutes + 60);
-        this.set('endText', this.formatTime(minutes + 60));
+        this.set('endText', formatTime(minutes + 60));
       }
       this.validateAll();
       this.updateConflictBanner();
@@ -244,7 +224,7 @@ export class ClaseFormViewModel extends Observable {
   onEndTap(): void {
     showTimePicker(this.get('finMin'), (minutes) => {
       this.set('finMin', minutes);
-      this.set('endText', this.formatTime(minutes));
+      this.set('endText', formatTime(minutes));
       this.validateAll();
       this.updateConflictBanner();
       this.refresh();
@@ -266,9 +246,47 @@ export class ClaseFormViewModel extends Observable {
       return;
     }
 
-    const toastKey = this.mode === 'create' ? 'toast_saved' : 'toast_updated';
-    showToast(str(toastKey));
+    const input: ClaseInput = {
+      nombre: name,
+      docente: this.get('teacher')?.trim() ?? '',
+      aula: this.get('room')?.trim() ?? '',
+      dia: this.get('dia'),
+      inicioMin,
+      finMin,
+      reminder: this.get('reminder'),
+    };
 
+    // Validación completa usando domain
+    const errors = validateClase(input);
+    if (errors.length > 0) {
+      // Mostrar primer error
+      const firstError = errors[0];
+      if (firstError.field === 'nombre') {
+        this.set('nameError', true);
+        this.set('nameErrorText', str('error_required'));
+      } else if (firstError.field === 'finMin' && firstError.code === 'after_start') {
+        this.set('endError', true);
+        this.set('endErrorText', str('error_time_range'));
+      }
+      return;
+    }
+
+    if (this.mode === 'create') {
+      const newClass = createClase(input);
+      repo.addClase(newClass);
+      showToast(str('toast_saved'));
+    } else {
+      if (this.editingClass) {
+        const updated: Clase = {
+          ...this.editingClass,
+          ...input,
+        };
+        repo.updateClase(updated);
+        showToast(str('toast_updated'));
+      }
+    }
+
+    this.clearDraft();
     Frame.topmost()?.navigate({
       moduleName: 'pages/horario/horario-page',
       context: { mode: 'weekly' },
@@ -284,6 +302,9 @@ export class ClaseFormViewModel extends Observable {
       positiveText: str('btn_delete'),
       negativeText: str('btn_cancel'),
       onPositive: () => {
+        if (this.editingClass) {
+          repo.deleteClase(this.editingClass.id);
+        }
         showToast(str('toast_deleted'));
         Frame.topmost()?.navigate({
           moduleName: 'pages/horario/horario-page',
@@ -303,10 +324,12 @@ export class ClaseFormViewModel extends Observable {
         positiveText: str('btn_discard'),
         negativeText: str('btn_cancel'),
         onPositive: () => {
+          this.clearDraft();
           Frame.topmost()?.goBack();
         },
       });
     } else {
+      this.clearDraft();
       Frame.topmost()?.goBack();
     }
   }
@@ -336,6 +359,10 @@ export class ClaseFormViewModel extends Observable {
     if (this.unsubscribe) {
       this.unsubscribe();
       this.unsubscribe = null;
+    }
+    if (this.draftSaveTimer) {
+      clearTimeout(this.draftSaveTimer);
+      this.draftSaveTimer = null;
     }
   }
 }

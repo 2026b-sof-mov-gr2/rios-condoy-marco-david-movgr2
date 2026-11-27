@@ -1,82 +1,10 @@
-import { Observable, Frame, StackLayout, Label, GridLayout, Button, VerticalAlignment } from '@nativescript/core';
+import { Observable, Frame, StackLayout, Label, GridLayout, Button } from '@nativescript/core';
 import { Color } from '@nativescript/core';
 import { onResourcesChanged, str } from '../../services/resources';
 import { applySystemBars, readThemeColors } from '../../services/theme';
 import { showToast, showAlert } from '../../services/native';
-
-interface ClassItem {
-  id: string;
-  nombre: string;
-  docente: string;
-  aula: string;
-  dia: number;
-  inicioMin: number;
-  finMin: number;
-  hasConflict: boolean;
-}
-
-const SAMPLE_CLASSES: ClassItem[] = [
-  {
-    id: '1',
-    nombre: 'Calidad de Software',
-    docente: 'Dr. García',
-    aula: 'A-301',
-    dia: 1,
-    inicioMin: 7 * 60,
-    finMin: 9 * 60,
-    hasConflict: false,
-  },
-  {
-    id: '2',
-    nombre: 'Aplicaciones Móviles',
-    docente: 'Ing. López',
-    aula: 'B-204',
-    dia: 1,
-    inicioMin: 9 * 60 + 15,
-    finMin: 11 * 60 + 15,
-    hasConflict: false,
-  },
-  {
-    id: '3',
-    nombre: 'Business Intelligence',
-    docente: 'Dra. Martínez',
-    aula: 'C-102',
-    dia: 2,
-    inicioMin: 14 * 60,
-    finMin: 16 * 60,
-    hasConflict: true,
-  },
-  {
-    id: '4',
-    nombre: 'Tecnologías de Seguridad',
-    docente: 'Dr. Rodríguez',
-    aula: 'A-301',
-    dia: 3,
-    inicioMin: 7 * 60,
-    finMin: 9 * 60,
-    hasConflict: false,
-  },
-  {
-    id: '5',
-    nombre: 'Construcción y Evolución de Software',
-    docente: 'Ing. Torres',
-    aula: 'B-204',
-    dia: 4,
-    inicioMin: 11 * 60 + 15,
-    finMin: 13 * 60 + 15,
-    hasConflict: false,
-  },
-  {
-    id: '6',
-    nombre: 'Calidad de Software (Lab)',
-    docente: 'Dr. García',
-    aula: 'Lab-1',
-    dia: 5,
-    inicioMin: 15 * 60,
-    finMin: 17 * 60,
-    hasConflict: false,
-  },
-];
+import { repo } from '../../data/repository';
+import { recomputeConflicts, formatRange, type Clase } from '../../domain/clase';
 
 const DIAS = ['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb'];
 
@@ -108,16 +36,25 @@ export class VistaPreviaViewModel extends Observable {
     this.set('eyebrow', str('eyebrow'));
     this.set('backLabel', str('btn_back'));
     this.set('title', str('review_title'));
-    this.set('summary', str('review_summary', SAMPLE_CLASSES.length, SAMPLE_CLASSES.length, 1));
+
+    // Leer del repositorio (simulación de datos detectados del PDF)
+    const allClasses = repo.getClases();
+    recomputeConflicts(allClasses);
+
+    const count = allClasses.length;
+    const blocks = allClasses.length; // simplificación
+    const warnings = allClasses.filter(c => c.hasConflict).length;
+
+    this.set('summary', str('review_summary', count, blocks, warnings));
     this.set('classesLabel', str('screen_vista_previa_desc'));
     this.set('btnCancel', str('btn_cancel'));
     this.set('btnConfirm', str('btn_confirm'));
 
     applySystemBars(colors.fondo);
-    this.buildClassesList();
+    this.buildClassesList(allClasses);
   }
 
-  private buildClassesList(): void {
+  private buildClassesList(classes: Clase[]): void {
     const page = Frame.topmost()?.currentPage;
     if (!page) return;
 
@@ -130,7 +67,7 @@ export class VistaPreviaViewModel extends Observable {
 
     const colors = readThemeColors();
 
-    SAMPLE_CLASSES.forEach(cls => {
+    classes.forEach(cls => {
       const card = new GridLayout();
       card.columns = 'auto,*,auto,auto';
       card.className = 'card-padded list-item';
@@ -180,7 +117,7 @@ export class VistaPreviaViewModel extends Observable {
       dayLabel.color = new Color(colors.textoSecundario);
 
       const timeLabel = new Label();
-      timeLabel.text = this.formatTimeRange(cls.inicioMin, cls.finMin);
+      timeLabel.text = formatRange(cls.inicioMin, cls.finMin);
       timeLabel.className = 'caption';
       timeLabel.color = new Color(colors.textoSecundario);
       timeLabel.marginTop = 2;
@@ -230,14 +167,6 @@ export class VistaPreviaViewModel extends Observable {
 
       container.addChild(card);
     });
-  }
-
-  private formatTimeRange(inicio: number, fin: number): string {
-    const hi = Math.floor(inicio / 60).toString().padStart(2, '0');
-    const mi = (inicio % 60).toString().padStart(2, '0');
-    const hf = Math.floor(fin / 60).toString().padStart(2, '0');
-    const mf = (fin % 60).toString().padStart(2, '0');
-    return `${hi}:${mi}–${hf}:${mf}`;
   }
 
   onConfirmTap(): void {

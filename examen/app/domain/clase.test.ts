@@ -16,6 +16,7 @@ import {
   warningToMessage,
   type ClaseInput,
   type ValidationError,
+  type DiaSemana,
 } from './clase.js';
 
 const validInput: ClaseInput = {
@@ -50,9 +51,9 @@ describe('validateClase', () => {
   });
 
   test('día fuera de rango → error required', () => {
-    const errors = validateClase({ ...validInput, dia: 0 });
+    const errors = validateClase({ ...validInput, dia: 0 as DiaSemana });
     assert.deepStrictEqual(errors, [{ field: 'dia', code: 'required' }]);
-    const errors2 = validateClase({ ...validInput, dia: 7 });
+    const errors2 = validateClase({ ...validInput, dia: 7 as DiaSemana });
     assert.deepStrictEqual(errors2, [{ field: 'dia', code: 'required' }]);
   });
 
@@ -86,32 +87,32 @@ describe('validateClase', () => {
 
 describe('haveConflict', () => {
   test('mismo día, rangos solapados → true', () => {
-    const a = { dia: 1, inicioMin: 480, finMin: 600 }; // 08:00–10:00
-    const b = { dia: 1, inicioMin: 540, finMin: 660 }; // 09:00–11:00
+    const a = { dia: 1 as DiaSemana, inicioMin: 480, finMin: 600 }; // 08:00–10:00
+    const b = { dia: 1 as DiaSemana, inicioMin: 540, finMin: 660 }; // 09:00–11:00
     assert.strictEqual(haveConflict(a, b), true);
   });
 
   test('mismo día, rangos contiguos (finA === inicioB) → false', () => {
-    const a = { dia: 1, inicioMin: 480, finMin: 600 };
-    const b = { dia: 1, inicioMin: 600, finMin: 720 };
+    const a = { dia: 1 as DiaSemana, inicioMin: 480, finMin: 600 };
+    const b = { dia: 1 as DiaSemana, inicioMin: 600, finMin: 720 };
     assert.strictEqual(haveConflict(a, b), false);
   });
 
   test('mismo día, sin solape → false', () => {
-    const a = { dia: 1, inicioMin: 480, finMin: 600 };
-    const b = { dia: 1, inicioMin: 720, finMin: 840 };
+    const a = { dia: 1 as DiaSemana, inicioMin: 480, finMin: 600 };
+    const b = { dia: 1 as DiaSemana, inicioMin: 720, finMin: 840 };
     assert.strictEqual(haveConflict(a, b), false);
   });
 
   test('día distinto → false', () => {
-    const a = { dia: 1, inicioMin: 480, finMin: 600 };
-    const b = { dia: 2, inicioMin: 480, finMin: 600 };
+    const a = { dia: 1 as DiaSemana, inicioMin: 480, finMin: 600 };
+    const b = { dia: 2 as DiaSemana, inicioMin: 480, finMin: 600 };
     assert.strictEqual(haveConflict(a, b), false);
   });
 
   test('uno contenido en otro → true', () => {
-    const a = { dia: 3, inicioMin: 480, finMin: 720 };
-    const b = { dia: 3, inicioMin: 540, finMin: 600 };
+    const a = { dia: 3 as DiaSemana, inicioMin: 480, finMin: 720 };
+    const b = { dia: 3 as DiaSemana, inicioMin: 540, finMin: 600 };
     assert.strictEqual(haveConflict(a, b), true);
   });
 });
@@ -119,9 +120,9 @@ describe('haveConflict', () => {
 describe('recomputeConflicts', () => {
   test('marca conflicto cuando hay solape', () => {
     const clases = [
-      { id: '1', nombre: 'A', docente: 'X', aula: '1', dia: 1, inicioMin: 480, finMin: 600, hasConflict: false, reminder: false },
-      { id: '2', nombre: 'B', docente: 'Y', aula: '2', dia: 1, inicioMin: 540, finMin: 660, hasConflict: false, reminder: false },
-      { id: '3', nombre: 'C', docente: 'Z', aula: '3', dia: 2, inicioMin: 480, finMin: 600, hasConflict: false, reminder: false },
+      { id: '1', nombre: 'A', docente: 'X', aula: '1', dia: 1 as DiaSemana, inicioMin: 480, finMin: 600, hasConflict: false, reminder: false },
+      { id: '2', nombre: 'B', docente: 'Y', aula: '2', dia: 1 as DiaSemana, inicioMin: 540, finMin: 660, hasConflict: false, reminder: false },
+      { id: '3', nombre: 'C', docente: 'Z', aula: '3', dia: 2 as DiaSemana, inicioMin: 480, finMin: 600, hasConflict: false, reminder: false },
     ];
     recomputeConflicts(clases);
     assert.strictEqual(clases[0].hasConflict, true);
@@ -131,8 +132,8 @@ describe('recomputeConflicts', () => {
 
   test('sin conflictos → todos false', () => {
     const clases = [
-      { id: '1', nombre: 'A', docente: 'X', aula: '1', dia: 1, inicioMin: 480, finMin: 600, hasConflict: false, reminder: false },
-      { id: '2', nombre: 'B', docente: 'Y', aula: '2', dia: 2, inicioMin: 480, finMin: 600, hasConflict: false, reminder: false },
+      { id: '1', nombre: 'A', docente: 'X', aula: '1', dia: 1 as DiaSemana, inicioMin: 480, finMin: 600, hasConflict: false, reminder: false },
+      { id: '2', nombre: 'B', docente: 'Y', aula: '2', dia: 2 as DiaSemana, inicioMin: 480, finMin: 600, hasConflict: false, reminder: false },
     ];
     recomputeConflicts(clases);
     assert.strictEqual(clases[0].hasConflict, false);
