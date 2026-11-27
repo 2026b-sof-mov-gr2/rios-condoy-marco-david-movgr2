@@ -13,6 +13,9 @@ import {
   WarningCode,
 } from './PositionedText';
 
+// Re-export PositionedText for consumers
+export type { PositionedText } from './PositionedText';
+
 // ─────────────────────────────────────────────────────────────────────────────
 // Constantes y utilidades
 // ─────────────────────────────────────────────────────────────────────────────
@@ -24,7 +27,7 @@ export const HEADER_KEYWORDS = ['estudiante:', 'fecha:', 'horario', 'semestre', 
 export const DAY_MAP: Record<string, number> = {
   lun: 1, lunes: 1,
   mar: 2, martes: 2,
-  mié: 3, miercoles: 3, mié: 3,
+  mié: 3, miercoles: 3,
   jue: 4, jueves: 4,
   vie: 5, viernes: 5,
   sáb: 6, sabado: 6, sábado: 6, sab: 6,
@@ -38,7 +41,7 @@ export function toMin(h: number, m: number): number {
   return h * 60 + m;
 }
 
-function parseTimeRange(text: string): { inicio: number; fin: number } | null {
+export function parseTimeRange(text: string): { inicio: number; fin: number } | null {
   const m = text.match(TIME_REGEX);
   if (!m) return null;
   const h1 = parseInt(m[1], 10);
@@ -49,7 +52,7 @@ function parseTimeRange(text: string): { inicio: number; fin: number } | null {
   return { inicio: toMin(h1, mi1), fin: toMin(h2, mi2) };
 }
 
-function parseDay(text: string): number | null {
+export function parseDay(text: string): number | null {
   const norm = text.toLowerCase().replace(/[.\s]/g, '');
   return DAY_MAP[norm] ?? null;
 }

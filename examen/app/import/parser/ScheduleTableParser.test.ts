@@ -165,9 +165,8 @@ describe('ScheduleTableParser', () => {
     const result = parseSchedule(FIXTURE_FRAGMENTS);
     const clases = parsedScheduleToClases(result);
     assert.strictEqual(clases.length, 6, 'Una Clase por slot');
-    // Verificar estructura de Clase
+    // Verificar estructura de ParsedClase (sin id, se añade luego con createClase)
     for (const c of clases) {
-      assert.ok(c.id);
       assert.ok(c.nombre);
       assert.ok(typeof c.dia === 'number' && c.dia >= 1 && c.dia <= 6);
       assert.ok(typeof c.inicioMin === 'number');

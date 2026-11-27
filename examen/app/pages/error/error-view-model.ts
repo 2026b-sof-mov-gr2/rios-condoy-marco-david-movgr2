@@ -1,6 +1,7 @@
 import { Observable, Frame } from '@nativescript/core';
 import { onResourcesChanged, str } from '../../services/resources';
 import { applySystemBars, readThemeColors } from '../../services/theme';
+import { pickPdf } from '../../services/native';
 
 export class ErrorViewModel extends Observable {
   private unsubscribe: (() => void) | null = null;
@@ -35,11 +36,18 @@ export class ErrorViewModel extends Observable {
     applySystemBars(colors.fondo);
   }
 
-  onChooseOtherTap(): void {
-    Frame.topmost()?.navigate({
-      moduleName: 'pages/procesando/procesando-page',
-      animated: true,
-    });
+  async onChooseOtherTap(): Promise<void> {
+    try {
+      const result = await pickPdf();
+      Frame.topmost()?.navigate({
+        moduleName: 'pages/procesando/procesando-page',
+        context: { pdfUri: result.uri, pdfName: result.name },
+        animated: true,
+      });
+    } catch (error) {
+      console.log('PDF picker cancelado o error:', error);
+      // Usuario canceló → quedarse en Error
+    }
   }
 
   onBackTap(): void {

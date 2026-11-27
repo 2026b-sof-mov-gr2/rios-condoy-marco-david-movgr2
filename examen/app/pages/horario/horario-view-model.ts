@@ -186,11 +186,19 @@ export class HorarioViewModel extends Observable {
     });
   }
 
-  onImportPdfTap(): void {
-    Frame.topmost()?.navigate({
-      moduleName: 'pages/procesando/procesando-page',
-      animated: true,
-    });
+  async onImportPdfTap(): Promise<void> {
+    try {
+      const { pickPdf } = require('../../services/native');
+      const result = await pickPdf();
+      Frame.topmost()?.navigate({
+        moduleName: 'pages/procesando/procesando-page',
+        context: { pdfUri: result.uri, pdfName: result.name },
+        animated: true,
+      });
+    } catch (error) {
+      console.log('PDF picker cancelado o error:', error);
+      // Usuario canceló o error → quedarse en Horario
+    }
   }
 
   onAddManualTap(): void {
