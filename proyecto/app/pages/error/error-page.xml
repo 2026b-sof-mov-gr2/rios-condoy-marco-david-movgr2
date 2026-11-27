@@ -1,0 +1,60 @@
+<Page xmlns="http://schemas.nativescript.org/tns.xsd"
+      navigatingTo="onNavigatingTo"
+      unloaded="onUnloaded"
+      actionBarHidden="true"
+      backgroundColor="{{ fondo }}">
+
+  <GridLayout rows="*,auto" backgroundColor="{{ fondo }}">
+
+    <StackLayout row="0"
+                 width="100%"
+                 maxWidth="760"
+                 horizontalAlignment="center"
+                 verticalAlignment="center"
+                 padding="24">
+
+      <Label text="⚠"
+             font-size="80"
+             horizontalAlignment="center"
+             marginBottom="24"
+             color="{{ acento }}" />
+
+      <Label text="{{ title }}"
+             class="screen-title"
+             color="{{ texto }}"
+             textAlignment="center"
+             textWrap="true"
+             marginBottom="8" />
+
+      <Label text="{{ message }}"
+             class="body"
+             color="{{ textoSecundario }}"
+             textAlignment="center"
+             textWrap="true"
+             marginBottom="32" />
+    </StackLayout>
+
+    <StackLayout row="1"
+                 orientation="horizontal"
+                 horizontalAlignment="center"
+                 padding="0,0,0,40">
+
+      <Button text="{{ btnChooseOther }}"
+              class="primary-button"
+              width="160"
+              marginRight="8"
+              tap="onChooseOtherTap"
+              backgroundColor="{{ primario }}"
+              color="{{ onPrimario }}" />
+
+      <Button text="{{ btnBack }}"
+              class="secondary-button"
+              width="160"
+              marginLeft="8"
+              tap="onBackTap"
+              backgroundColor="transparent"
+              color="{{ textoSecundario }}"
+              borderColor="{{ borde }}" />
+    </StackLayout>
+  </GridLayout>
+</Page>

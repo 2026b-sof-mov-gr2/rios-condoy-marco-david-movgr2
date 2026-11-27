@@ -1,0 +1,83 @@
+<Page xmlns="http://schemas.nativescript.org/tns.xsd"
+      navigatingTo="onNavigatingTo"
+      unloaded="onUnloaded"
+      actionBarHidden="true"
+      backgroundColor="{{ fondo }}">
+
+  <GridLayout rows="*,auto" backgroundColor="{{ fondo }}">
+
+    <ScrollView row="0" backgroundColor="{{ fondo }}">
+      <StackLayout width="100%"
+                   maxWidth="760"
+                   horizontalAlignment="center"
+                   padding="24,28,24,16">
+
+        <Label text="{{ backLabel }}"
+               class="link"
+               color="{{ primarioTexto }}"
+               tap="onBackTap"
+               horizontalAlignment="left" />
+
+        <Label text="{{ eyebrow }}"
+               class="eyebrow"
+               color="{{ primarioTexto }}"
+               marginTop="18" />
+
+        <Label text="{{ title }}"
+               class="screen-title"
+               color="{{ texto }}"
+               textWrap="true"
+               marginTop="4" />
+
+        <!-- Tarjeta resumen -->
+        <StackLayout class="card-padded"
+                     backgroundColor="{{ superficie }}"
+                     borderColor="{{ borde }}"
+                     marginTop="24">
+          <Label text="{{ summary }}"
+                 class="body"
+                 color="{{ texto }}"
+                 textWrap="true" />
+        </StackLayout>
+
+        <!-- Lista de clases detectadas -->
+        <Label text="{{ classesLabel }}"
+               class="section-title"
+               color="{{ texto }}"
+               marginTop="24" />
+
+        <StackLayout id="classesContainer"
+                     orientation="vertical">
+          <!-- Se llena dinámicamente -->
+        </StackLayout>
+      </StackLayout>
+    </ScrollView>
+
+    <!-- Barra inferior fija -->
+    <GridLayout row="1"
+                columns="*,*"
+                backgroundColor="{{ superficie }}"
+                borderColor="{{ borde }}"
+                borderTopWidth="1"
+                marginTop="16"
+                padding="16">
+
+      <Button col="0"
+              text="{{ btnCancel }}"
+              class="secondary-button"
+              marginRight="8"
+              tap="onCancelTap"
+              backgroundColor="transparent"
+              color="{{ textoSecundario }}"
+              borderColor="{{ borde }}" />
+
+      <Button col="1"
+              text="{{ btnConfirm }}"
+              class="primary-button"
+              marginLeft="8"
+              tap="onConfirmTap"
+              backgroundColor="{{ primario }}"
+              color="{{ onPrimario }}" />
+    </GridLayout>
+  </GridLayout>
+</Page>

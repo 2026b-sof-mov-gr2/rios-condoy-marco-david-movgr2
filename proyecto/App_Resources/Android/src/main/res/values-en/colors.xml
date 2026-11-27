@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- EN · vertical -->
+    <color name="color_fondo">#E6F1F3</color>
+    <color name="color_superficie">#FFFFFF</color>
+    <color name="color_texto">#10222A</color>
+    <color name="color_texto_secundario">#5B6F75</color>
+    <color name="color_primario">#044455</color>
+    <color name="color_primario_texto">#044455</color>
+    <color name="color_acento">#F5B301</color>
+    <color name="color_on_primario">#FFFFFF</color>
+    <color name="color_on_acento">#10222A</color>
+    <color name="color_borde">#C9D6D8</color>
+    <color name="color_error">#B3261E</color>
+    <color name="color_exito">#2E7D32</color>
+    <color name="color_scrim">#66000000</color>
+</resources>

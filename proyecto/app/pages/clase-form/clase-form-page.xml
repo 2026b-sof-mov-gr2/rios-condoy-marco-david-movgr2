@@ -1,0 +1,264 @@
+<Page xmlns="http://schemas.nativescript.org/tns.xsd"
+      navigatingTo="onNavigatingTo"
+      unloaded="onUnloaded"
+      actionBarHidden="true"
+      backgroundColor="{{ fondo }}">
+
+  <GridLayout rows="*,auto" backgroundColor="{{ fondo }}">
+
+    <ScrollView row="0" backgroundColor="{{ fondo }}">
+      <StackLayout width="100%"
+                   maxWidth="760"
+                   horizontalAlignment="center"
+                   padding="24,28,24,16">
+
+        <Label text="{{ backLabel }}"
+               class="link"
+               color="{{ primarioTexto }}"
+               tap="onBackTap"
+               horizontalAlignment="left" />
+
+        <Label text="{{ eyebrow }}"
+               class="eyebrow"
+               color="{{ primarioTexto }}"
+               marginTop="18" />
+
+        <Label text="{{ title }}"
+               class="screen-title"
+               color="{{ texto }}"
+               textWrap="true"
+               marginTop="4" />
+
+        <!-- Banner de conflicto -->
+        <StackLayout id="conflictBanner"
+                     class="banner"
+                     backgroundColor="{{ acento }}"
+                     visibility="{{ hasConflict ? 'visible' : 'collapsed' }}"
+                     marginTop="16"
+                     marginBottom="16"
+                     tap="onConflictTap">
+          <Label text="{{ conflictText }}"
+                 class="body-strong"
+                 color="{{ onAcento }}"
+                 textWrap="true"
+                 horizontalAlignment="center" />
+        </StackLayout>
+
+        <!-- Campo: Materia -->
+        <StackLayout marginTop="8">
+          <Label text="{{ fieldNameLabel }}"
+                 class="caption-strong"
+               color="{{ textoSecundario }}"
+               marginBottom="6" />
+          <TextField id="nameField"
+                     class="input"
+                     text="{{ name }}"
+                     hint="{{ fieldNameHint }}"
+                     backgroundColor="{{ superficie }}"
+                     color="{{ texto }}"
+                     borderColor="{{ nameError ? error : borde }}"
+                     returnKeyType="next"
+                     onReturnPress="focusTeacher" />
+          <Label text="{{ nameErrorText }}"
+                 class="caption"
+                 color="{{ error }}"
+                 marginTop="4"
+                 visibility="{{ nameError ? 'visible' : 'collapsed' }}" />
+        </StackLayout>
+
+        <!-- Campo: Docente -->
+        <StackLayout marginTop="16">
+          <Label text="{{ fieldTeacherLabel }}"
+                 class="caption-strong"
+               color="{{ textoSecundario }}"
+               marginBottom="6" />
+          <TextField id="teacherField"
+                     class="input"
+                     text="{{ teacher }}"
+                     hint="{{ fieldTeacherHint }}"
+                     backgroundColor="{{ superficie }}"
+                     color="{{ texto }}"
+                     borderColor="{{ teacherError ? error : borde }}"
+                     returnKeyType="next"
+                     onReturnPress="focusRoom" />
+          <Label text="{{ teacherErrorText }}"
+                 class="caption"
+                 color="{{ error }}"
+                 marginTop="4"
+                 visibility="{{ teacherError ? 'visible' : 'collapsed' }}" />
+        </StackLayout>
+
+        <!-- Campo: Aula -->
+        <StackLayout marginTop="16">
+          <Label text="{{ fieldRoomLabel }}"
+                 class="caption-strong"
+               color="{{ textoSecundario }}"
+               marginBottom="6" />
+          <TextField id="roomField"
+                     class="input"
+                     text="{{ room }}"
+                     hint="{{ fieldRoomHint }}"
+                     backgroundColor="{{ superficie }}"
+                     color="{{ texto }}"
+                     borderColor="{{ roomError ? error : borde }}"
+                     returnKeyType="next"
+                     onReturnPress="focusDay" />
+          <Label text="{{ roomErrorText }}"
+                 class="caption"
+                 color="{{ error }}"
+                 marginTop="4"
+                 visibility="{{ roomError ? 'visible' : 'collapsed' }}" />
+        </StackLayout>
+
+        <!-- Campo: Día (selector) -->
+        <StackLayout marginTop="16">
+          <Label text="{{ fieldDayLabel }}"
+                 class="caption-strong"
+               color="{{ textoSecundario }}"
+               marginBottom="6" />
+          <GridLayout columns="*,auto"
+                      class="input"
+                      backgroundColor="{{ superficie }}"
+                      borderColor="{{ dayError ? error : borde }}"
+                      borderWidth="1"
+                      borderRadius="16"
+                      tap="onDayTap">
+            <Label col="0"
+                   text="{{ dayText }}"
+                   class="body"
+                   color="{{ texto }}"
+                   verticalAlignment="center"
+                   paddingLeft="16" />
+            <Label col="1"
+                   text="▼"
+                   class="body"
+                   color="{{ textoSecundario }}"
+                   verticalAlignment="center"
+                   paddingRight="16" />
+          </GridLayout>
+          <Label text="{{ dayErrorText }}"
+                 class="caption"
+                 color="{{ error }}"
+                 marginTop="4"
+                 visibility="{{ dayError ? 'visible' : 'collapsed' }}" />
+        </StackLayout>
+
+        <!-- Campo: Hora inicio -->
+        <StackLayout marginTop="16">
+          <Label text="{{ fieldStartLabel }}"
+                 class="caption-strong"
+               color="{{ textoSecundario }}"
+               marginBottom="6" />
+          <GridLayout columns="*,auto"
+                      class="input"
+                      backgroundColor="{{ superficie }}"
+                      borderColor="{{ startError ? error : borde }}"
+                      borderWidth="1"
+                      borderRadius="16"
+                      tap="onStartTap">
+            <Label col="0"
+                   text="{{ startText }}"
+                   class="body"
+                   color="{{ texto }}"
+                   verticalAlignment="center"
+                   paddingLeft="16" />
+            <Label col="1"
+                   text="🕐"
+                   class="body"
+                   color="{{ textoSecundario }}"
+                   verticalAlignment="center"
+                   paddingRight="16" />
+          </GridLayout>
+          <Label text="{{ startErrorText }}"
+                 class="caption"
+                 color="{{ error }}"
+                 marginTop="4"
+                 visibility="{{ startError ? 'visible' : 'collapsed' }}" />
+        </StackLayout>
+
+        <!-- Campo: Hora fin -->
+        <StackLayout marginTop="16">
+          <Label text="{{ fieldEndLabel }}"
+                 class="caption-strong"
+               color="{{ textoSecundario }}"
+               marginBottom="6" />
+          <GridLayout columns="*,auto"
+                      class="input"
+                      backgroundColor="{{ superficie }}"
+                      borderColor="{{ endError ? error : borde }}"
+                      borderWidth="1"
+                      borderRadius="16"
+                      tap="onEndTap">
+            <Label col="0"
+                   text="{{ endText }}"
+                   class="body"
+                   color="{{ texto }}"
+                   verticalAlignment="center"
+                   paddingLeft="16" />
+            <Label col="1"
+                   text="🕐"
+                   class="body"
+                   color="{{ textoSecundario }}"
+                   verticalAlignment="center"
+                   paddingRight="16" />
+          </GridLayout>
+          <Label text="{{ endErrorText }}"
+                 class="caption"
+                 color="{{ error }}"
+                 marginTop="4"
+                 visibility="{{ endError ? 'visible' : 'collapsed' }}" />
+        </StackLayout>
+
+        <!-- Campo: Recordatorio (Switch) -->
+        <StackLayout marginTop="16"
+                     orientation="horizontal"
+                     horizontalAlignment="center">
+          <Switch checked="{{ reminder }}"
+                  color="{{ primario }}"
+                  marginRight="12" />
+          <Label text="{{ fieldReminderLabel }}"
+                 class="body"
+                 color="{{ texto }}"
+                 verticalAlignment="center" />
+        </StackLayout>
+      </StackLayout>
+    </ScrollView>
+
+    <!-- Barra de acciones fija -->
+    <GridLayout row="1"
+                columns="*,*"
+                backgroundColor="{{ superficie }}"
+                borderColor="{{ borde }}"
+                borderTopWidth="1"
+                padding="16">
+
+      <Button col="0"
+              text="{{ btnCancel }}"
+              class="secondary-button"
+              marginRight="8"
+              tap="onCancelTap"
+              backgroundColor="transparent"
+              color="{{ textoSecundario }}"
+              borderColor="{{ borde }}"
+              visibility="{{ isEdit ? 'visible' : 'collapsed' }}" />
+
+      <Button col="0"
+              text="{{ btnDelete }}"
+              class="secondary-button"
+              marginRight="8"
+              tap="onDeleteTap"
+              backgroundColor="transparent"
+              color="{{ error }}"
+              borderColor="{{ error }}"
+              visibility="{{ isEdit ? 'visible' : 'collapsed' }}" />
+
+      <Button col="1"
+              text="{{ btnSave }}"
+              class="primary-button"
+              marginLeft="8"
+              tap="onSaveTap"
+              backgroundColor="{{ primario }}"
+              color="{{ onPrimario }}" />
+    </GridLayout>
+  </GridLayout>
+</Page>

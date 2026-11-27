@@ -1,0 +1,144 @@
+<Page xmlns="http://schemas.nativescript.org/tns.xsd"
+      navigatingTo="onNavigatingTo"
+      unloaded="onUnloaded"
+      actionBarHidden="true"
+      backgroundColor="{{ fondo }}">
+
+  <ScrollView backgroundColor="{{ fondo }}">
+    <StackLayout width="100%"
+                 maxWidth="760"
+                 horizontalAlignment="center"
+                 padding="24,28,24,20">
+
+      <Label text="{{ backLabel }}"
+             class="link"
+             color="{{ primarioTexto }}"
+             tap="onBackTap"
+             horizontalAlignment="left"
+             visibility="{{ showBack ? 'visible' : 'collapsed' }}" />
+
+      <Label text="{{ eyebrow }}"
+             class="eyebrow"
+             color="{{ primarioTexto }}"
+             marginTop="18" />
+
+      <Label text="{{ title }}"
+             class="screen-title"
+             color="{{ texto }}"
+             textWrap="true"
+             marginTop="4" />
+
+      <Label text="{{ subtitle }}"
+             class="body"
+             color="{{ textoSecundario }}"
+             textWrap="true"
+             marginTop="8" />
+
+      <!-- Estado vacío -->
+      <StackLayout visibility="{{ isEmpty ? 'visible' : 'collapsed' }}"
+                   marginTop="32"
+                   horizontalAlignment="center">
+
+        <Label text="📅"
+               font-size="80"
+               horizontalAlignment="center"
+               marginBottom="16" />
+
+        <Label text="{{ emptyTitle }}"
+               class="section-title"
+               color="{{ texto }}"
+               textAlignment="center"
+               textWrap="true"
+               marginBottom="8" />
+
+        <Label text="{{ emptySubtitle }}"
+               class="body"
+               color="{{ textoSecundario }}"
+               textAlignment="center"
+               textWrap="true"
+               marginBottom="24" />
+
+        <Button text="{{ btnImportPdf }}"
+                class="primary-button"
+                width="280"
+                tap="onImportPdfTap"
+                backgroundColor="{{ primario }}"
+                color="{{ onPrimario }}" />
+
+        <Button text="{{ btnAddManual }}"
+                class="secondary-button"
+                width="280"
+                marginTop="12"
+                tap="onAddManualTap"
+                backgroundColor="transparent"
+                color="{{ primario }}"
+                borderColor="{{ primario }}" />
+
+        <Label text="{{ linkHelpPdf }}"
+               class="link"
+               color="{{ acento }}"
+               textAlignment="center"
+               tap="onHelpTap"
+               marginTop="16" />
+      </StackLayout>
+
+      <!-- Estado semanal -->
+      <StackLayout visibility="{{ isEmpty ? 'collapsed' : 'visible' }}"
+                   marginTop="24">
+
+        <!-- Selector de día (chips) -->
+        <Label text="{{ dayLabel }}"
+               class="caption-strong"
+               color="{{ textoSecundario }}"
+               marginBottom="8" />
+
+        <ScrollView orientation="horizontal"
+                    height="44"
+                    marginBottom="16">
+          <StackLayout orientation="horizontal"
+                       id="dayChips"
+                       horizontalAlignment="center">
+            <!-- Se llena dinámicamente -->
+          </StackLayout>
+        </ScrollView>
+
+        <!-- Lista de clases del día seleccionado -->
+        <StackLayout id="classesContainer">
+          <!-- Se llena dinámicamente -->
+        </StackLayout>
+
+        <!-- Sin clases hoy -->
+        <Label text="{{ noClassesToday }}"
+               class="body"
+               color="{{ textoSecundario }}"
+               textAlignment="center"
+               marginTop="32"
+               visibility="{{ hasClasses ? 'collapsed' : 'visible' }}" />
+
+        <!-- Botón reimportar -->
+        <Button text="{{ btnReimport }}"
+                class="secondary-button"
+                width="280"
+                marginTop="16"
+                tap="onReimportTap"
+                backgroundColor="transparent"
+                color="{{ textoSecundario }}"
+                borderColor="{{ borde }}"
+                visibility="{{ isEmpty ? 'collapsed' : 'visible' }}" />
+      </StackLayout>
+    </StackLayout>
+  </ScrollView>
+
+  <!-- FAB agregar clase -->
+  <GridLayout rows="*" columns="*" visibility="{{ isEmpty ? 'collapsed' : 'visible' }}">
+    <Button text="{{ btnAddClass }}"
+            class="fab"
+            horizontalAlignment="right"
+            verticalAlignment="bottom"
+            margin="0,0,24,24"
+            tap="onAddClassTap"
+            backgroundColor="{{ primario }}"
+            color="{{ onPrimario }}"
+            elevation="4" />
+  </GridLayout>
+</Page>

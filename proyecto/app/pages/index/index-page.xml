@@ -1,0 +1,100 @@
+<Page xmlns="http://schemas.nativescript.org/tns.xsd"
+      navigatingTo="onNavigatingTo"
+      unloaded="onUnloaded"
+      actionBarHidden="true"
+      backgroundColor="{{ fondo }}">
+
+  <ScrollView backgroundColor="{{ fondo }}">
+    <StackLayout width="100%"
+                 maxWidth="760"
+                 horizontalAlignment="center"
+                 padding="24,28,24,20">
+
+      <Label text="{{ eyebrow }}"
+             class="eyebrow"
+             color="{{ primarioTexto }}" />
+
+      <Label text="{{ title }}"
+             class="screen-title"
+             color="{{ texto }}"
+             textWrap="true"
+             marginTop="4" />
+
+      <Label text="{{ subtitle }}"
+             class="body"
+             color="{{ textoSecundario }}"
+             textWrap="true"
+             marginTop="8" />
+
+      <Label text="{{ badge }}"
+             class="chip"
+             color="{{ onAcento }}"
+             backgroundColor="{{ acento }}"
+             horizontalAlignment="left"
+             marginTop="16" />
+
+      <StackLayout marginTop="24">
+        <Repeater items="{{ screens }}">
+          <Repeater.itemTemplate>
+            <GridLayout class="card list-item"
+                        columns="auto,*,auto"
+                        backgroundColor="{{ superficie }}"
+                        borderColor="{{ borde }}"
+                        padding="18"
+                        tap="onScreenTap">
+
+              <Label col="0"
+                     text="{{ number }}"
+                     class="section-title"
+                     color="{{ primarioTexto }}"
+                     width="34"
+                     verticalAlignment="center" />
+
+              <StackLayout col="1" verticalAlignment="center">
+                <Label text="{{ title }}"
+                       class="body-strong"
+                       color="{{ texto }}"
+                       textWrap="true" />
+                <Label text="{{ subtitle }}"
+                       class="caption"
+                       color="{{ textoSecundario }}"
+                       textWrap="true"
+                       marginTop="4" />
+              </StackLayout>
+
+              <GridLayout col="2"
+                          width="18"
+                          height="18"
+                          verticalAlignment="center"
+                          marginLeft="12">
+                <Label width="9"
+                       height="2"
+                       backgroundColor="{{ textoSecundario }}"
+                       rotate="45"
+                       translateX="3"
+                       translateY="-3"
+                       horizontalAlignment="center"
+                       verticalAlignment="center" />
+                <Label width="9"
+                       height="2"
+                       backgroundColor="{{ textoSecundario }}"
+                       rotate="-45"
+                       translateX="3"
+                       translateY="3"
+                       horizontalAlignment="center"
+                       verticalAlignment="center" />
+              </GridLayout>
+            </GridLayout>
+          </Repeater.itemTemplate>
+        </Repeater>
+      </StackLayout>
+
+      <Label text="{{ footer }}"
+             class="caption"
+             color="{{ textoSecundario }}"
+             textWrap="true"
+             textAlignment="center"
+             marginTop="12" />
+    </StackLayout>
+  </ScrollView>
+</Page>

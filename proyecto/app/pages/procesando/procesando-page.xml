@@ -1,0 +1,59 @@
+<Page xmlns="http://schemas.nativescript.org/tns.xsd"
+      navigatingTo="onNavigatingTo"
+      unloaded="onUnloaded"
+      actionBarHidden="true"
+      backgroundColor="{{ fondo }}">
+
+  <GridLayout rows="*,auto" backgroundColor="{{ fondo }}">
+
+    <StackLayout row="0"
+                 width="100%"
+                 maxWidth="760"
+                 horizontalAlignment="center"
+                 verticalAlignment="center"
+                 padding="24">
+
+      <Label text="📄"
+             font-size="72"
+             horizontalAlignment="center"
+             marginBottom="24" />
+
+      <Label text="{{ title }}"
+             class="section-title"
+             color="{{ texto }}"
+             textAlignment="center"
+             textWrap="true"
+             marginBottom="8" />
+
+      <Label text="{{ fileName }}"
+             class="body"
+             color="{{ textoSecundario }}"
+             textAlignment="center"
+             textWrap="true"
+             marginBottom="32" />
+
+      <ActivityIndicator busy="{{ busy }}"
+                         width="48"
+                         height="48"
+                         color="{{ primario }}"
+                         marginBottom="24" />
+
+      <StackLayout id="stepsContainer"
+                   orientation="vertical"
+                   marginBottom="32">
+        <!-- Se llena dinámicamente -->
+      </StackLayout>
+    </StackLayout>
+
+    <Button row="1"
+            text="{{ btnCancel }}"
+            class="secondary-button"
+            width="280"
+            margin="0,0,0,40"
+            horizontalAlignment="center"
+            tap="onCancelTap"
+            backgroundColor="transparent"
+            color="{{ textoSecundario }}"
+            borderColor="{{ borde }}" />
+  </GridLayout>
+</Page>
