@@ -1,0 +1,143 @@
+﻿/*
+ * CampusPocket · módulo Académico
+ * Tokens de diseño compartidos. Los colores NO se fijan aquí: viven en
+ * App_Resources/Android/src/main/res/values{,-en,-land,-en-land}/colors.xml
+ * y se leen en tiempo de ejecución con services/resources.ts.
+ *
+ * Paleta de referencia (sección 4 de la especificación):
+ *   primario #044455 · acento #F5B301 · fondo #F4F8F8 · superficie #FFFFFF
+ *   texto #10222A · secundario #5B6F75 · contorno #C9D6D8
+ *   error #B3261E · éxito #2E7D32
+ */
+
+Page {
+  font-family: "PlusJakartaSans-Regular";
+  font-size: 16;
+}
+
+/* ---------- Tipografía ---------- */
+
+.eyebrow {
+  font-family: "PlusJakartaSans-Bold";
+  font-size: 12;
+  letter-spacing: 0.12;
+  text-transform: uppercase;
+}
+
+.screen-title {
+  font-family: "PlusJakartaSans-Bold";
+  font-size: 28;
+  letter-spacing: -0.02;
+}
+
+.section-title {
+  font-family: "PlusJakartaSans-SemiBold";
+  font-size: 20;
+}
+
+.body {
+  font-family: "PlusJakartaSans-Regular";
+  font-size: 16;
+}
+
+.body-strong {
+  font-family: "PlusJakartaSans-SemiBold";
+  font-size: 16;
+}
+
+.caption {
+  font-family: "PlusJakartaSans-Regular";
+  font-size: 12;
+}
+
+.caption-strong {
+  font-family: "PlusJakartaSans-SemiBold";
+  font-size: 12;
+}
+
+/* ---------- Superficies ---------- */
+
+.card {
+  border-radius: 24;
+  border-width: 1;
+}
+
+.card-padded {
+  border-radius: 24;
+  border-width: 1;
+  padding: 20;
+}
+
+.chip {
+  border-radius: 999;
+  padding-top: 6;
+  padding-bottom: 6;
+  padding-left: 12;
+  padding-right: 12;
+  font-family: "PlusJakartaSans-SemiBold";
+  font-size: 12;
+}
+
+.banner {
+  border-radius: 16;
+  padding-top: 12;
+  padding-bottom: 12;
+  padding-left: 16;
+  padding-right: 16;
+}
+
+.divider {
+  height: 1;
+}
+
+/* ---------- Controles ---------- */
+
+.input {
+  border-radius: 16;
+  border-width: 1;
+  min-height: 52;
+  padding-top: 12;
+  padding-bottom: 12;
+  padding-left: 16;
+  padding-right: 16;
+  font-family: "PlusJakartaSans-Regular";
+  font-size: 16;
+}
+
+.primary-button {
+  height: 52;
+  border-radius: 20;
+  font-family: "PlusJakartaSans-Bold";
+  font-size: 16;
+  letter-spacing: 0.01;
+  text-transform: none;
+}
+
+.secondary-button {
+  height: 52;
+  border-radius: 20;
+  border-width: 1;
+  font-family: "PlusJakartaSans-SemiBold";
+  font-size: 16;
+  text-transform: none;
+}
+
+.fab {
+  height: 56;
+  border-radius: 28;
+  font-family: "PlusJakartaSans-Bold";
+  font-size: 15;
+  text-transform: none;
+}
+
+.link {
+  font-family: "PlusJakartaSans-SemiBold";
+  font-size: 14;
+  text-decoration: underline;
+}
+
+/* ---------- Listas ---------- */
+
+.list-item {
+  margin-bottom: 12;
+}

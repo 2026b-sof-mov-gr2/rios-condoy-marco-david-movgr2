@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!-- Tema de la pantalla de lanzamiento -->
+    <style name="LaunchScreenThemeBase" parent="Theme.AppCompat.Light.NoActionBar">
+        <item name="toolbarStyle">@style/NativeScriptToolbarStyle</item>
+
+        <item name="colorPrimary">@color/color_primario</item>
+        <item name="colorPrimaryDark">@color/color_fondo</item>
+        <item name="colorAccent">@color/color_acento</item>
+
+        <item name="android:windowBackground">@color/color_fondo</item>
+        <item name="android:statusBarColor">@color/color_fondo</item>
+        <item name="android:navigationBarColor">@color/color_fondo</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:windowLightNavigationBar">true</item>
+    </style>
+
+    <style name="LaunchScreenTheme" parent="LaunchScreenThemeBase">
+    </style>
+
+    <!-- Tema de la aplicación ya cargada -->
+    <style name="AppThemeBase" parent="Theme.AppCompat.Light.NoActionBar">
+        <item name="toolbarStyle">@style/NativeScriptToolbarStyle</item>
+
+        <item name="colorPrimary">@color/color_primario</item>
+        <item name="colorPrimaryDark">@color/color_fondo</item>
+        <item name="colorAccent">@color/color_acento</item>
+
+        <item name="android:windowBackground">@color/color_fondo</item>
+        <item name="android:statusBarColor">@color/color_fondo</item>
+        <item name="android:navigationBarColor">@color/color_fondo</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:windowLightNavigationBar">true</item>
+    </style>
+
+    <style name="AppTheme" parent="AppThemeBase">
+    </style>
+
+    <!-- Estilo de la ActionBar de NativeScript -->
+    <style name="NativeScriptToolbarStyleBase" parent="Widget.AppCompat.Toolbar">
+        <item name="android:background">@color/color_primario</item>
+        <item name="titleTextColor">@color/color_on_primario</item>
+        <item name="subtitleTextColor">@color/color_on_primario</item>
+        <item name="theme">@style/ThemeOverlay.AppCompat.ActionBar</item>
+        <item name="popupTheme">@style/ThemeOverlay.AppCompat</item>
+    </style>
+
+    <style name="NativeScriptToolbarStyle" parent="NativeScriptToolbarStyleBase">
+    </style>
+</resources>

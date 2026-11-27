@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- EN · horizontal (fondo oscuro para evidenciar la configuración) -->
+    <color name="color_fondo">#0B2A33</color>
+    <color name="color_superficie">#123A45</color>
+    <color name="color_texto">#FFFFFF</color>
+    <color name="color_texto_secundario">#B8CCD0</color>
+    <color name="color_primario">#044455</color>
+    <color name="color_primario_texto">#8FC3CF</color>
+    <color name="color_acento">#F5B301</color>
+    <color name="color_on_primario">#FFFFFF</color>
+    <color name="color_on_acento">#10222A</color>
+    <color name="color_borde">#2F5864</color>
+    <color name="color_error">#B3261E</color>
+    <color name="color_exito">#2E7D32</color>
+    <color name="color_scrim">#99000000</color>
+</resources>
